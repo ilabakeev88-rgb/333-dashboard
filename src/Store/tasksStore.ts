@@ -8,10 +8,10 @@ interface TasksState {
     addTask: (title: string, projectId?: string, clientId?: string) => void;
     updateTask: (t: Task) => void;
     deleteTask: (id: string) => void;
-    getByProject: (projectId?: string) => Task[];
-    getAllTasks: () => Task[]; // ✅ ДОБАВЬ ЭТО
     moveTask: (taskId: string, newStatus: Task["status"]) => void;
     assignTasksToProject: (projectId: string, taskIds: string[]) => void;
+    getByProject: (projectId: string) => Task[];
+    getAllTasks: () => Task[];
 }
 
 export const useTasksStore = create<TasksState>()(
@@ -22,49 +22,51 @@ export const useTasksStore = create<TasksState>()(
             addTask: (title, projectId, clientId) => {
                 const newTask: Task = {
                     id: crypto.randomUUID(),
-                    title: String(title).trim(),
+                    title,
+                    description: "",
                     projectId,
                     clientId,
                     status: "todo",
                     createdAt: new Date().toISOString(),
+                    priority: "medium",
                 };
                 set({ tasks: [...get().tasks, newTask] });
             },
 
             updateTask: (t) => {
-                set({ tasks: get().tasks.map((x) => (x.id === t.id ? t : x)) });
+                set({
+                    tasks: get().tasks.map((x) => (x.id === t.id ? t : x)),
+                });
             },
 
             deleteTask: (id) => {
                 set({ tasks: get().tasks.filter((x) => x.id !== id) });
             },
 
-            getByProject: (projectId) => {
-                if (!projectId) return get().tasks;
-                return get().tasks.filter((t) => t.projectId === projectId);
-            },
-
-            getAllTasks: () => {
-                return get().tasks;
-            },
-
             moveTask: (taskId, newStatus) => {
-                const tasks = get().tasks.map((t) =>
-                    t.id === taskId ? { ...t, status: newStatus } : t
-                );
-                set({ tasks });
+                set({
+                    tasks: get().tasks.map((t) =>
+                        t.id === taskId ? { ...t, status: newStatus } : t,
+                    ),
+                });
             },
 
             assignTasksToProject: (projectId, taskIds) => {
                 const updated = get().tasks.map((t) =>
                     taskIds.includes(t.id)
                         ? { ...t, projectId }
-                        : t.projectId === projectId && !taskIds.includes(t.id)
+                        : t.projectId === projectId
                             ? { ...t, projectId: undefined }
-                            : t
+                            : t,
                 );
                 set({ tasks: updated });
             },
+
+            getByProject: (projectId) => {
+                return get().tasks.filter((t) => t.projectId === projectId);
+            },
+
+            getAllTasks: () => get().tasks,
         }),
         {
             name: STORAGE_KEYS.TASKS,
@@ -72,6 +74,6 @@ export const useTasksStore = create<TasksState>()(
                 typeof window !== "undefined"
                     ? createJSONStorage(() => window.localStorage)
                     : undefined,
-        }
-    )
+        },
+    ),
 );
