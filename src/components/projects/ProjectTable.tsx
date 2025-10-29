@@ -59,15 +59,21 @@ export function ProjectTable({
               <TableCell>{getClientName(p.clientId)}</TableCell>
             )}
             <TableCell>
-              <select
-                value={p.status}
-                onChange={(e) => setStatus(p.id, e.target.value as any)}
-                className="border p-1 rounded"
-              >
-                <option value="planning">Запланирован</option>
-                <option value="in-progress">В процессе</option>
-                <option value="completed">Завершён</option>
-              </select>
+                  <span
+                      className={
+                      p.status === "completed"
+                      ? "text-green-600 font-semibold"
+                      : p.status === "in-progress"
+                      ? "text-blue-600"
+                      : "text-gray-500"
+                  }
+                      >
+                  {p.status === "completed"
+                      ? "Завершён"
+                      : p.status === "in-progress"
+                          ? "В процессе"
+                          : "Запланирован"}
+            </span>
             </TableCell>
             <TableCell>{p.deadline || "—"}</TableCell>
 

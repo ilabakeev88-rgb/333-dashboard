@@ -2,16 +2,16 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { STORAGE_KEYS } from "@/lib/storage";
 import type { Task } from "@/types/models";
+import { useProjectsStore } from "@/Store/projectsStore";
 
 interface TasksState {
     tasks: Task[];
     addTask: (title: string, projectId?: string, clientId?: string) => void;
-    updateTask: (t: Task) => void;
+    updateTask: (task: Task) => void;
     deleteTask: (id: string) => void;
     moveTask: (taskId: string, newStatus: Task["status"]) => void;
     assignTasksToProject: (projectId: string, taskIds: string[]) => void;
     getByProject: (projectId: string) => Task[];
-    getAllTasks: () => Task[];
 }
 
 export const useTasksStore = create<TasksState>()(
@@ -20,53 +20,78 @@ export const useTasksStore = create<TasksState>()(
             tasks: [],
 
             addTask: (title, projectId, clientId) => {
+                // ✅ проверяем, чтобы projectId точно был передан
+                const validProjectId = typeof projectId === "string" && projectId.trim() !== "" ? projectId : undefined;
+
                 const newTask: Task = {
                     id: crypto.randomUUID(),
-                    title,
+                    title: String(title).trim(),
                     description: "",
-                    projectId,
-                    clientId,
+                    projectId: validProjectId ?? "", // только если передан
+                    clientId: clientId ?? "",
                     status: "todo",
                     createdAt: new Date().toISOString(),
                     priority: "medium",
                 };
-                set({ tasks: [...get().tasks, newTask] });
+
+                set((state) => ({
+                    tasks: [...state.tasks, newTask],
+                }));
+
+                // ✅ если задача связана с проектом — обновим статус проекта
+                if (validProjectId) {
+                    const projectsStore = useProjectsStore.getState();
+                    projectsStore.syncProjectStatuses();
+                }
             },
 
-            updateTask: (t) => {
+            updateTask: (task) => {
                 set({
-                    tasks: get().tasks.map((x) => (x.id === t.id ? t : x)),
+                    tasks: get().tasks.map((t) => (t.id === task.id ? task : t)),
                 });
+                if (task.projectId) {
+                    useProjectsStore.getState().syncProjectStatuses();
+                }
             },
 
             deleteTask: (id) => {
-                set({ tasks: get().tasks.filter((x) => x.id !== id) });
+                const task = get().tasks.find((t) => t.id === id);
+                set({ tasks: get().tasks.filter((t) => t.id !== id) });
+                if (task?.projectId) {
+                    useProjectsStore.getState().syncProjectStatuses();
+                }
             },
 
             moveTask: (taskId, newStatus) => {
-                set({
-                    tasks: get().tasks.map((t) =>
-                        t.id === taskId ? { ...t, status: newStatus } : t,
-                    ),
-                });
+                const updated = get().tasks.map((t) =>
+                    t.id === taskId ? { ...t, status: newStatus } : t
+                );
+                set({ tasks: updated });
+                const changed = updated.find((t) => t.id === taskId);
+                if (changed?.projectId) {
+                    useProjectsStore.getState().syncProjectStatuses();
+                }
             },
 
             assignTasksToProject: (projectId, taskIds) => {
-                const updated = get().tasks.map((t) =>
-                    taskIds.includes(t.id)
-                        ? { ...t, projectId }
-                        : t.projectId === projectId
-                            ? { ...t, projectId: undefined }
-                            : t,
-                );
-                set({ tasks: updated });
+                set((state) => {
+                    const updated = state.tasks.map((t) =>
+                        taskIds.includes(t.id)
+                            ? { ...t, projectId } // привязываем выбранные
+                            : t.projectId === projectId
+                                ? { ...t, projectId: "" } // отвязываем невыбранные
+                                : t
+                    );
+
+                    return { tasks: updated };
+                });
+
+                // сразу пересчитать статус проекта
+                useProjectsStore.getState().syncProjectStatuses();
             },
 
-            getByProject: (projectId) => {
-                return get().tasks.filter((t) => t.projectId === projectId);
-            },
-
-            getAllTasks: () => get().tasks,
+            getByProject: (projectId) =>
+                get().tasks.filter((t) => t.projectId === projectId),
         }),
         {
             name: STORAGE_KEYS.TASKS,
@@ -74,6 +99,6 @@ export const useTasksStore = create<TasksState>()(
                 typeof window !== "undefined"
                     ? createJSONStorage(() => window.localStorage)
                     : undefined,
-        },
-    ),
+        }
+    )
 );

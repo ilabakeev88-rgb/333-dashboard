@@ -1,29 +1,28 @@
-import { getData, STORAGE_KEYS } from "@/lib/storage";
-import { Client, Project, Task } from "@/types/models";
+import { useClientsStore } from "@/Store/clientsStore";
+import { useProjectsStore } from "@/Store/projectsStore";
+import { useTasksStore } from "@/Store/tasksStore";
 
-function simulateDelay<T>(data: T, delay = 400): Promise<T> {
-  return new Promise((resolve) => setTimeout(() => resolve(data), delay));
-}
-
-// ✅ Экспорт под именем analyticsApi (чтобы index.ts мог его импортировать)
 export const analyticsApi = {
-  async getStats() {
-    const clients = getData<Client>(STORAGE_KEYS.CLIENTS) || [];
-    const projects = getData<Project>(STORAGE_KEYS.PROJECTS) || [];
-    const tasks = getData<Task>(STORAGE_KEYS.TASKS) || [];
+    async getStats() {
+        // ✅ Забираем актуальные данные напрямую из zustand store
+        const { clients } = useClientsStore.getState();
+        const { projects } = useProjectsStore.getState();
+        const { tasks } = useTasksStore.getState();
 
-    // Подсчёт завершённых
-    const completedProjects = projects.filter(
-      (p) => p.status === "completed",
-    ).length;
-    const completedTasks = tasks.filter((t) => t.status === "done").length;
+        // ✅ Считаем завершённые проекты
+        const completedProjects = projects.filter(
+            (p) => p.status === "completed"
+        ).length;
 
-    return simulateDelay({
-      totalClients: clients.length,
-      totalProjects: projects.length,
-      totalTasks: tasks.length,
-      completedProjects,
-      completedTasks,
-    });
-  },
+        // ✅ Считаем завершённые задачи
+        const completedTasks = tasks.filter((t) => t.status === "done").length;
+
+        return {
+            totalClients: clients.length,
+            totalProjects: projects.length,
+            totalTasks: tasks.length,
+            completedProjects,
+            completedTasks,
+        };
+    },
 };

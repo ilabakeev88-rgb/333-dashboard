@@ -1,4 +1,4 @@
-import { getData, STORAGE_KEYS } from "@/lib/storage";
+import { getData, setData, STORAGE_KEYS } from "@/lib/storage";
 import { Client, Project, Task } from "@/types/models";
 
 function simulateDelay<T>(data: T, delay = 400): Promise<T> {

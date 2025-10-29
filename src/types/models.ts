@@ -21,9 +21,9 @@ export interface Task {
     id: string;
     title: string;
     projectId: string; // связь
-    clientId?: string;
+    clientId: string;
     status: "todo" | "in-progress" | "done";
     createdAt: string;
-    description?: string;
+    description: string;
     priority?: "low" | "medium" | "high";
 }

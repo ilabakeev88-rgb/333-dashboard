@@ -1,5 +1,7 @@
 "use client";
 
+
+import { useTasksStore } from "@/Store/tasksStore";
 import { useState, useEffect } from "react";
 import { api } from "@/lib/api";
 
@@ -11,6 +13,14 @@ export default function DashboardPage() {
     const [loadingProjects, setLoadingProjects] = useState(true);
 
     // === загрузка клиентов + аналитики ===
+
+    useEffect(() => {
+        const unsubscribe = useTasksStore.subscribe(() => {
+            api.analytics.getStats().then(setStats);
+        });
+        return () => unsubscribe();
+    }, []);
+
     useEffect(() => {
         api.clients.getWithRelations().then((data) => {
             setClients(data);
