@@ -67,8 +67,11 @@ export const useTasksStore = create<TasksState>()(
                     t.id === taskId ? { ...t, status: newStatus } : t
                 );
                 set({ tasks: updated });
+
+                // ✅ Находим задачу и если есть projectId — пересчитываем проект
                 const changed = updated.find((t) => t.id === taskId);
                 if (changed?.projectId) {
+                    console.log(`[MOVE] Задача "${changed.title}" → ${newStatus}`);
                     useProjectsStore.getState().syncProjectStatuses();
                 }
             },

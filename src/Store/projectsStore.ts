@@ -53,26 +53,39 @@ export const useProjectsStore = create<ProjectsState>()(
 
             // ⛓️ Автосинхронизация статуса проекта по задачам
             syncProjectStatuses: () => {
-                    const { tasks } = useTasksStore.getState();
+                const { tasks } = useTasksStore.getState();
 
-                    set((state) => {
-                        const updated: Project[] = state.projects.map((p) => {
-                            const related = tasks.filter((t) => t.projectId === p.id);
-                            if (related.length === 0) return { ...p, status: "planning" };
+                set((state) => {
+                    const updatedProjects = state.projects.map((project) => {
+                        const projectTasks = tasks.filter((t) => t.projectId === project.id);
 
-                            const allDone = related.every((t) => t.status === "done");
-                            const anyInProgress = related.some((t) => t.status === "in-progress");
+                        if (projectTasks.length === 0) {
+                            // если нет задач — планирование
+                            return { ...project, status: "planning" };
+                        }
 
-                            let newStatus: Project["status"] = "planning";
-                            if (allDone) newStatus = "completed";
-                            else if (anyInProgress) newStatus = "in-progress";
+                        const allDone = projectTasks.every((t) => t.status === "done");
+                        const anyInProgress = projectTasks.some((t) => t.status === "in-progress");
 
-                            return { ...p, status: newStatus };
-                        });
+                        // Определяем новый статус проекта
+                        let newStatus: Project["status"] = "planning";
+                        if (allDone) newStatus = "completed";
+                        else if (anyInProgress) newStatus = "in-progress";
 
-                        return { projects: updated };
+                        // Только если статус реально изменился
+                        if (project.status !== newStatus) {
+                            console.log(
+                                `[SYNC] Проект "${project.name}" → ${project.status} → ${newStatus}`
+                            );
+                            return { ...project, status: newStatus };
+                        }
+
+                        return project;
                     });
-                },
+
+                    return { projects: updatedProjects };
+                });
+            },
         }),
         {
             name: STORAGE_KEYS.PROJECTS, // "crm_projects"
