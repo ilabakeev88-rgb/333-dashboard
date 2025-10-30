@@ -59,21 +59,21 @@ export function ProjectTable({
               <TableCell>{getClientName(p.clientId)}</TableCell>
             )}
             <TableCell>
-                  <span
-                      className={
-                      p.status === "completed"
-                      ? "text-green-600 font-semibold"
-                      : p.status === "in-progress"
+              <span
+                className={
+                  p.status === "completed"
+                    ? "text-green-600 font-semibold"
+                    : p.status === "in-progress"
                       ? "text-blue-600"
                       : "text-gray-500"
-                  }
-                      >
-                  {p.status === "completed"
-                      ? "Завершён"
-                      : p.status === "in-progress"
-                          ? "В процессе"
-                          : "Запланирован"}
-            </span>
+                }
+              >
+                {p.status === "completed"
+                  ? "Завершён"
+                  : p.status === "in-progress"
+                    ? "В процессе"
+                    : "Запланирован"}
+              </span>
             </TableCell>
             <TableCell>{p.deadline || "—"}</TableCell>
 

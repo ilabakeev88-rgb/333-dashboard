@@ -1,5 +1,6 @@
 "use client";
 
+import { AppNav } from "@/components/layout/AppNav";
 import { useState } from "react";
 import { useProjectsStore } from "@/Store/projectsStore";
 import { useClientsStore } from "@/Store/clientsStore";
@@ -18,58 +19,64 @@ export default function ProjectsPage() {
     project?: Project;
   } | null>(null);
 
-  return (
-    <div className="p-6 space-y-6">
-      <div className="flex justify-between items-center">
-        <div className="text-xl font-semibold">Проекты</div>
-        <Button onClick={() => setModal({ type: "add" })}>
-          ➕ Новый проект
-        </Button>
-      </div>
+    return (
+        <>
+            {/* ✅ Навигация сверху */}
+            <AppNav />
 
-      <ProjectTable
-        onDelete={deleteProject}
-        onEdit={(p) => setModal({ type: "edit", project: p })} // ✅ проброс обработчика
-      />
+            {/* === Контент страницы === */}
+            <div className="p-6 space-y-6">
+                <div className="flex justify-between items-center">
+                    <div className="text-xl font-semibold">📁 Проекты</div>
+                    <Button onClick={() => setModal({ type: "add" })}>
+                        ➕ Новый проект
+                    </Button>
+                </div>
 
-      {modal && (
-        <div
-          className="fixed inset-0 bg-black/40 flex items-center justify-center"
-          onClick={() => setModal(null)}
-        >
-          <div
-            className="bg-white p-6 rounded shadow-md w-[420px]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {modal.type === "add" && (
-              <>
-                <h3 className="text-lg font-semibold mb-3">Новый проект</h3>
-                <ProjectForm
-                  onSubmit={(data) => {
-                    addProject(data);
-                    setModal(null);
-                  }}
+                <ProjectTable
+                    onDelete={deleteProject}
+                    onEdit={(p) => setModal({ type: "edit", project: p })}
                 />
-              </>
-            )}
 
-            {modal.type === "edit" && modal.project && (
-              <>
-                <h3 className="text-lg font-semibold mb-3">
-                  Редактировать проект
-                </h3>
-                <ProjectForm
-                  initial={modal.project as any}
-                  onSubmit={(data) => {
-                    editProject({ ...(modal.project as Project), ...data });
-                    setModal(null);
-                  }}
-                />
-              </>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  );
+                {modal && (
+                    <div
+                        className="fixed inset-0 bg-black/40 flex items-center justify-center"
+                        onClick={() => setModal(null)}
+                    >
+                        <div
+                            className="bg-white p-6 rounded shadow-md w-[420px]"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            {modal.type === "add" && (
+                                <>
+                                    <h3 className="text-lg font-semibold mb-3">Новый проект</h3>
+                                    <ProjectForm
+                                        onSubmit={(data) => {
+                                            addProject(data);
+                                            setModal(null);
+                                        }}
+                                    />
+                                </>
+                            )}
+
+                            {modal.type === "edit" && modal.project && (
+                                <>
+                                    <h3 className="text-lg font-semibold mb-3">
+                                        Редактировать проект
+                                    </h3>
+                                    <ProjectForm
+                                        initial={modal.project as any}
+                                        onSubmit={(data) => {
+                                            editProject({ ...(modal.project as Project), ...data });
+                                            setModal(null);
+                                        }}
+                                    />
+                                </>
+                            )}
+                        </div>
+                    </div>
+                )}
+            </div>
+        </>
+    );
 }
