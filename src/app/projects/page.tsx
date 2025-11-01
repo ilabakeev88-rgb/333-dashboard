@@ -51,7 +51,7 @@ export default function ProjectsPage() {
                                 <>
                                     <h3 className="text-lg font-semibold mb-3">Новый проект</h3>
                                     <ProjectForm
-                                        onSubmit={(data) => {
+                                        onSubmit={(data: any) => {
                                             addProject(data);
                                             setModal(null);
                                         }}
@@ -66,7 +66,7 @@ export default function ProjectsPage() {
                                     </h3>
                                     <ProjectForm
                                         initial={modal.project as any}
-                                        onSubmit={(data) => {
+                                        onSubmit={(data: any) => {
                                             editProject({ ...(modal.project as Project), ...data });
                                             setModal(null);
                                         }}

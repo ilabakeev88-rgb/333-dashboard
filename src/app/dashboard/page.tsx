@@ -118,13 +118,13 @@ export default function DashboardPage() {
                                     <h3 className="font-semibold">📁 Проекты:</h3>
                                     {client.projects.length ? (
                                         <ul className="ml-4 list-disc">
-                                            {client.projects.map((p) => (
+                                            {client.projects.map((p :any) => (
                                                 <li key={p.id}>
                                                     {p.name} —{" "}
                                                     <span className="text-gray-500">{p.status}</span>
                                                     {p.tasks.length ? (
                                                         <ul className="ml-6 list-disc text-gray-700">
-                                                            {p.tasks.map((t) => (
+                                                            {p.tasks.map((t :any) => (
                                                                 <li key={t.id}>
                                                                     📝 {t.title} — {t.status}
                                                                 </li>

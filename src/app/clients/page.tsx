@@ -36,8 +36,8 @@ export default function ClientsPage() {
                 </div>
 
                 <ClientTable
-                    onEdit={(c) => setModal({ type: "edit", client: c })}
-                    onDelete={(c) => setModal({ type: "delete", client: c })}
+                    onEdit={(c: any) => setModal({ type: "edit", client: c })}
+                    onDelete={(c: any) => setModal({ type: "delete", client: c })}
                 />
 
                 {modal && (

@@ -39,3 +39,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Не грузим зависимости и сборки
+node_modules
+.env
+dist
+build
+.next
+out
+
+# Всякие временные файлы
+.DS_Store
+.idea
+.vscode
+*.log
